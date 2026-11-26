@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AI & Web Pages Quiz</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef1ff;--card:#fff;--ink:#16163a;--mute:#5b5d85;--acc:#3d4bff;--accsoft:#e1e4ff;--ok:#12805a;--oksoft:#d9f5ea;--bad:#c9303a;--badsoft:#fde1e3;--line:#c9cdf0;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1024;--card:#1a1b3a;--ink:#eceeff;--mute:#a3a6d6;--acc:#8c97ff;--accsoft:#2a2c5e;--ok:#4fd6a0;--oksoft:#12362b;--bad:#ff7f88;--badsoft:#43191e;--line:#34366a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1024;--card:#1a1b3a;--ink:#eceeff;--mute:#a3a6d6;--acc:#8c97ff;--accsoft:#2a2c5e;--ok:#4fd6a0;--oksoft:#12362b;--bad:#ff7f88;--badsoft:#43191e;--line:#34366a;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Space Grotesk',system-ui,sans-serif;line-height:1.5;min-height:100vh}
+main{max-width:640px;margin:0 auto;padding:20px 18px 40px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:22px}
+h1{font-size:1.35rem;margin:0;letter-spacing:-.02em}
+h1 span{color:var(--acc)}
+button{font:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+#lang{background:var(--ink);color:var(--bg);border:0;border-radius:999px;padding:8px 16px;font-weight:700}
+.bar{height:8px;background:var(--accsoft);border-radius:8px;overflow:hidden;margin-bottom:8px}
+.bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .3s}
+.meta{display:flex;justify-content:space-between;color:var(--mute);font-size:.9rem;margin-bottom:18px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:22px}
+.q{font-size:1.3rem;font-weight:700;line-height:1.3;margin:0 0 18px;letter-spacing:-.01em}
+.opts{display:grid;gap:10px}
+.opt{text-align:left;background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:12px;padding:13px 15px;transition:border-color .15s,background .15s}
+.opt:hover:not(:disabled){border-color:var(--acc);background:var(--accsoft)}
+.opt.ok{border-color:var(--ok);background:var(--oksoft)}
+.opt.bad{border-color:var(--bad);background:var(--badsoft)}
+.opt:disabled{cursor:default}
+.exp{margin-top:16px;padding:13px 15px;border-left:4px solid var(--acc);background:var(--accsoft);border-radius:0 10px 10px 0;font-size:.97rem}
+.next{margin-top:16px;background:var(--acc);color:#fff;border:0;border-radius:12px;padding:12px 22px;font-weight:700}
+:root[data-theme="dark"] .next{color:#0f1024}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .next{color:#0f1024}}
+.score{font-size:3rem;font-weight:700;letter-spacing:-.03em;margin:4px 0}
+.hide{display:none}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>AI <span>&amp;</span> <span id="t2" style="color:inherit">Web Pages</span> Quiz</h1>
+  <button id="lang" type="button" aria-label="Cambiar idioma a español">Español</button>
+</header>
+<div id="quiz">
+  <div class="bar"><i id="fill"></i></div>
+  <div class="meta"><span id="count"></span><span id="sc"></span></div>
+  <section class="card">
+    <p class="q" id="q"></p>
+    <div class="opts" id="opts"></div>
+    <div class="exp hide" id="exp" role="status"></div>
+    <button class="next hide" id="next" type="button"></button>
+  </section>
+</div>
+<section class="card hide" id="end">
+  <p id="endmsg" style="margin:0;color:var(--mute)"></p>
+  <p class="score" id="endscore"></p>
+  <p id="endtext"></p>
+  <button class="next" id="again" type="button"></button>
+</section>
+</main>
+<script>
+var Q=[
+{q:["What does “AI” stand for?","¿Qué significa “AI” (IA en inglés)?"],
+ o:[["Automated Internet","Internet Automatizado"],["Artificial Intelligence","Inteligencia Artificial"],["Advanced Interface","Interfaz Avanzada"],["Applied Input","Entrada Aplicada"]],a:1,
+ e:["AI means Artificial Intelligence: software that performs tasks that normally need human thinking.","AI significa Artificial Intelligence (Inteligencia Artificial): software que realiza tareas que normalmente requieren pensamiento humano."]},
+{q:["Which language gives a web page its structure?","¿Qué lenguaje le da estructura a una página web?"],
+ o:[["CSS","CSS"],["Python","Python"],["HTML","HTML"],["SQL","SQL"]],a:2,
+ e:["HTML defines the structure: headings, paragraphs, images and links.","HTML define la estructura: títulos, párrafos, imágenes y enlaces."]},
+{q:["What is CSS used for?","¿Para qué se usa CSS?"],
+ o:[["Styling: colors, fonts and layout","Estilo: colores, fuentes y diseño"],["Storing user data","Guardar datos de usuarios"],["Training AI models","Entrenar modelos de IA"],["Sending emails","Enviar correos"]],a:0,
+ e:["CSS controls how a page looks: colors, fonts, spacing and layout.","CSS controla cómo se ve una página: colores, fuentes, espacios y diseño."]},
+{q:["Which language adds interactivity to a web page?","¿Qué lenguaje agrega interactividad a una página web?"],
+ o:[["JavaScript","JavaScript"],["HTML","HTML"],["Markdown","Markdown"],["XML","XML"]],a:0,
+ e:["JavaScript runs in the browser and reacts to clicks, typing and other actions.","JavaScript se ejecuta en el navegador y reacciona a clics, escritura y otras acciones."]},
+{q:["What is a chatbot?","¿Qué es un chatbot?"],
+ o:[["A type of web browser","Un tipo de navegador web"],["A program that talks with people using text or voice","Un programa que conversa con personas por texto o voz"],["A graphics card","Una tarjeta gráfica"],["A website address","Una dirección de sitio web"]],a:1,
+ e:["Chatbots answer questions in conversation. Many websites use AI chatbots for customer support.","Los chatbots responden preguntas en una conversación. Muchos sitios usan chatbots con IA para atención al cliente."]},
+{q:["What does “URL” mean?","¿Qué significa “URL”?"],
+ o:[["Universal Reading Language","Lenguaje Universal de Lectura"],["Unique Robot Link","Enlace Único de Robot"],["Uniform Resource Locator","Localizador Uniforme de Recursos"],["User Request Layer","Capa de Solicitud de Usuario"]],a:2,
+ e:["A URL is the address of a page on the web, like https://example.com.","Una URL es la dirección de una página en la web, como https://example.com."]},
+{q:["How can AI help someone build a web page?","¿Cómo puede ayudar la IA a crear una página web?"],
+ o:[["It can generate code and design ideas","Puede generar código e ideas de diseño"],["It replaces the internet","Reemplaza a internet"],["It makes pages load without a server","Hace que las páginas carguen sin servidor"],["It can’t be used for websites","No se puede usar para sitios web"]],a:0,
+ e:["AI tools can write HTML, CSS and JavaScript, suggest layouts and fix bugs. You should still review the result.","Las herramientas de IA pueden escribir HTML, CSS y JavaScript, sugerir diseños y corregir errores. Igual hay que revisar el resultado."]},
+{q:["What is “responsive design”?","¿Qué es el “diseño responsive”?"],
+ o:[["A page that answers emails fast","Una página que responde correos rápido"],["A page that adapts to any screen size","Una página que se adapta a cualquier tamaño de pantalla"],["A page that uses only images","Una página que usa solo imágenes"],["A page protected by a password","Una página protegida con contraseña"]],a:1,
+ e:["Responsive pages look good on phones, tablets and computers.","Las páginas responsive se ven bien en celulares, tablets y computadoras."]}
+];
+var UI={
+ title:["Web Pages","Páginas Web"],
+ count:function(i,n,l){return l?"Pregunta "+i+" de "+n:"Question "+i+" of "+n},
+ score:function(s,l){return l?"Puntos: "+s:"Score: "+s},
+ next:["Next question","Siguiente pregunta"],finish:["See results","Ver resultados"],
+ again:["Play again","Jugar de nuevo"],btn:["Español","English"],
+ aria:["Cambiar idioma a español","Switch language to English"],
+ endmsg:["Quiz complete","Quiz completado"],
+ good:["Excellent! You know your AI and web basics.","¡Excelente! Dominás lo básico de IA y web."],
+ mid:["Good job! Review the explanations and try again.","¡Buen trabajo! Repasá las explicaciones y probá de nuevo."],
+ low:["Keep practicing. Every try helps you learn.","Seguí practicando. Cada intento te ayuda a aprender."],
+ right:["Correct! ","¡Correcto! "],wrong:["Not quite. ","No exactamente. "]
+};
+var L=0,i=0,s=0,done=false,pick=-1;
+var $=function(id){return document.getElementById(id)};
+function render(){
+  var q=Q[i];
+  $("t2").textContent=UI.title[L];
+  $("lang").textContent=UI.btn[L];$("lang").setAttribute("aria-label",UI.aria[L]);
+  document.documentElement.lang=L?"es":"en";
+  $("count").textContent=UI.count(i+1,Q.length,L);
+  $("sc").textContent=UI.score(s,L);
+  $("fill").style.width=((i+(done?1:0))/Q.length*100)+"%";
+  $("q").textContent=q.q[L];
+  var box=$("opts");box.innerHTML="";
+  q.o.forEach(function(o,k){
+    var b=document.createElement("button");b.type="button";b.className="opt";b.textContent=o[L];
+    if(done){b.disabled=true;if(k===q.a)b.className+=" ok";else if(k===pick)b.className+=" bad"}
+    b.onclick=function(){choose(k)};box.appendChild(b);
+  });
+  var e=$("exp"),n=$("next");
+  if(done){
+    e.className="exp";e.textContent=(pick===q.a?UI.right[L]:UI.wrong[L])+q.e[L];
+    n.className="next";n.textContent=(i===Q.length-1?UI.finish:UI.next)[L];
+  }else{e.className="exp hide";n.className="next hide"}
+  if(!$("end").classList.contains("hide"))renderEnd();
+}
+function choose(k){if(done)return;pick=k;done=true;if(k===Q[i].a)s++;render()}
+function renderEnd(){
+  $("endmsg").textContent=UI.endmsg[L];
+  $("endscore").textContent=s+" / "+Q.length;
+  var r=s/Q.length;
+  $("endtext").textContent=(r>=.8?UI.good:r>=.5?UI.mid:UI.low)[L];
+  $("again").textContent=UI.again[L];
+  $("lang").textContent=UI.btn[L];$("lang").setAttribute("aria-label",UI.aria[L]);
+  $("t2").textContent=UI.title[L];document.documentElement.lang=L?"es":"en";
+}
+$("next").onclick=function(){
+  if(i===Q.length-1){$("quiz").classList.add("hide");$("end").classList.remove("hide");renderEnd();return}
+  i++;done=false;pick=-1;render();
+};
+$("again").onclick=function(){i=0;s=0;done=false;pick=-1;$("end").classList.add("hide");$("quiz").classList.remove("hide");render()};
+$("lang").onclick=function(){L=L?0:1;render()};
+render();
+</script>
+</body>
+</html>
